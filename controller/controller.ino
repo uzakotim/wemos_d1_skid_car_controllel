@@ -5,7 +5,7 @@
 
 #define LED 2  // On-board LED (GPIO2 for many ESP32 boards)
 
-const char* apSSID = "ESP_SKID";
+const char* apSSID = "D1_SKID";
 const char* apPassword = "12345678";
 
 WiFiUDP udp;
@@ -21,10 +21,10 @@ IPAddress primaryDNS(8, 8, 8, 8);
 IPAddress secondaryDNS(8, 8, 4, 4);
 
 
-AF_DCMotor motor1(1);
-AF_DCMotor motor2(2);
-AF_DCMotor motor3(3);
-AF_DCMotor motor4(4);
+// AF_DCMotor motor1(1);
+AF_DCMotor motor1(2);
+// AF_DCMotor motor3(3);
+AF_DCMotor motor2(4);
 
 // Global variables
 char command = 'k';
@@ -188,6 +188,7 @@ void handleCommand() {
     String message = dir + " " + speed;
     int speed_int = 0;
     sscanf(message.c_str(), "%c %d", &command, &speed_int);
+    Serial.println(message);
     setSpeed(speed_int);
     if (command != prev_command){
       executeCommand(command);
@@ -205,8 +206,6 @@ void setSpeed(int speed)
 {
   motor1.setSpeed(speed);
   motor2.setSpeed(speed);
-  motor3.setSpeed(speed);
-  motor4.setSpeed(speed);
 }
 void executeCommand(char command)
 {
@@ -217,63 +216,35 @@ void executeCommand(char command)
   // switch statement
   switch (command)
   {
-  case 'a':
-    motor1.run(FORWARD); 
-    motor2.run(FORWARD);
-    motor3.run(BACKWARD);
-    motor4.run(BACKWARD);
-    break;
-  case 'd':
-    motor1.run(BACKWARD);
-    motor2.run(BACKWARD);
-    motor3.run(FORWARD);
-    motor4.run(FORWARD);
-    break;
   case 'w':
-    // Forward m1 m2 right
-    // m3 m4 left
-    motor1.run(FORWARD); 
+    // Forward 
+    motor1.run(BACKWARD); 
     motor2.run(BACKWARD);
-    motor3.run(FORWARD); 
-    motor4.run(BACKWARD);
     break;
   case 's':
-    // backward 
-    motor1.run(BACKWARD);
+    // Backward 
+    motor1.run(FORWARD);
     motor2.run(FORWARD);
-    motor3.run(BACKWARD);
-    motor4.run(FORWARD);
     break;
   case 'q':
-    // m1 m2 right
-    // m3 m4 left
+    // m1 right
+    // m2 left
     motor1.run(BACKWARD);
     motor2.run(FORWARD);
-    motor3.run(FORWARD);
-    motor4.run(BACKWARD);
     break;
   case 'e':
     motor1.run(FORWARD);
     motor2.run(BACKWARD);
-    motor3.run(BACKWARD);
-    motor4.run(FORWARD);
     // CHANGED
     break;
   case 'z':
     motor1.run(FORWARD);
     motor2.run(BACKWARD);
-
-    motor3.run(BACKWARD);
-    motor4.run(FORWARD);
     // CHANGED
     break;
   case 'c':
     motor1.run(BACKWARD);
-    motor2.run(FORWARD);
-
-    motor3.run(FORWARD);  
-    motor4.run(BACKWARD);
-
+    motor2.run(FORWARD); 
     // CHANGED
     break;
   default:
@@ -285,8 +256,6 @@ void stopMotors()
 {
   motor1.run(RELEASE);
   motor2.run(RELEASE);
-  motor3.run(RELEASE);
-  motor4.run(RELEASE);
 }
 
 void setup() {
@@ -296,13 +265,10 @@ void setup() {
   // Set initial speed of the motor & stop
   motor1.setSpeed(0);
   motor2.setSpeed(0);
-  motor3.setSpeed(0);
-  motor4.setSpeed(0);
 
   motor1.run(RELEASE);
   motor2.run(RELEASE);
-  motor3.run(RELEASE);
-  motor4.run(RELEASE);
+
 
   pinMode(LED, OUTPUT);
 
@@ -335,6 +301,7 @@ void loop() {
       packetBuffer[len] = 0; // Null-terminate the received string
     }
     sscanf(packetBuffer, "%c %d", &command, &speed);
+    Serial.println(packetBuffer);
     setSpeed(speed);
     if (command != prev_command){
       executeCommand(command);
